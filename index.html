@@ -157,6 +157,58 @@ button:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid #
   .nav,.foot,.res{padding-left:18px;padding-right:18px}.note{margin:14px 18px 0}
 }
 @media(prefers-reduced-motion:reduce){.ring.draw path,.tick path{animation:none;stroke-dashoffset:0}.fb{transition:none}}
+
+/* ===== modo pregunta: todo en una pantalla ===== */
+.gear{display:none}
+.tabrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:54px}
+.cnt{color:var(--grey);font-size:17px;font-weight:600;white-space:nowrap}
+html.qmode .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-top:10px;padding-bottom:10px}
+.qmode .tools{flex:none;margin-bottom:8px}
+.qmode .layout{flex:1;min-height:0}
+.qmode .sheet{height:100%;min-height:0;padding:12px 0 12px}
+.qmode .head{padding:0 40px 8px}
+.qmode .head img{max-width:130px}
+.qmode .head h1{font-size:22px}
+.qmode .head .sub{font-size:15px}
+.qmode .head .lf{font-size:11px;padding:3px 6px}
+.qmode #qView{flex:1;min-height:0;display:flex;flex-direction:column}
+.qmode .tab{font-size:20px;padding:4px 22px 4px 54px;margin-top:0}
+.qmode .body{flex:1;min-height:0;overflow:auto;padding-top:12px;padding-bottom:4px}
+.qmode .q{font-size:calc(var(--fs,22px) * 1.06);line-height:1.4;margin:0 0 10px}
+.qmode .opts{gap:2px}
+.qmode .opt{font-size:var(--fs,22px);line-height:1.4;padding:6px 12px 6px 10px}
+.qmode .gloss{font-size:calc(var(--fs,22px) * .78)}
+.qmode .fb{margin-top:8px;min-height:48px;padding:10px 16px;font-size:calc(var(--fs,22px) * .9)}
+.qmode .nav{padding-top:10px;margin-top:0}
+.qmode .nav .btn{min-height:54px}
+.qmode .foot,.qmode .note{display:none}
+.more{flex:none;background:#fff4c2;color:#5a4500;font-weight:700;font-size:16px;text-align:center;padding:6px 10px;border-top:2px solid #ffd23f}
+.qmode .map{max-height:100%;overflow:auto}
+html.flow.qmode .q span,html.flow.qmode .opt .t span{display:inline}
+html.flow.qmode .q span::after,html.flow.qmode .opt .t span::after{content:" "}
+html.nohead.qmode .head{display:none}
+html.nohead.qmode .sheet{padding-top:0}
+.qmode .nav .fb{margin:0;flex:1;min-height:0;align-self:center;text-align:center;padding:10px 12px}
+@media(max-width:700px){
+  .qmode .head{display:none}
+  .qmode .opt{padding:4px 6px;line-height:1.35}
+  .qmode .q{line-height:1.35}
+  .qmode .fb{min-height:42px;padding:8px 12px}
+  html.qmode .wrap{padding:0}
+  .qmode .tools{padding:8px 10px 0;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 6px;margin-bottom:6px}
+  .qmode .tools .back{padding:0 4px}
+  .qmode .tools select{grid-column:2;grid-row:1;min-height:44px;font-size:16px}
+  .qmode .tools .gear{display:inline-flex;grid-column:3;grid-row:1;min-height:44px;padding:4px 10px;align-items:center}
+  .qmode .tools .mark{display:none}
+  .qmode .tools .chk{display:none;grid-column:1/-1}
+  .qmode .tools.open .chk{display:flex}
+  .qmode .sheet{padding:8px 0 0;border-radius:0}
+  .qmode .tab{font-size:18px;padding:4px 16px}
+  .qmode .tabrow{padding-right:14px}
+  .qmode .body{padding:10px 14px 0}
+  .qmode .nav{position:static;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #e3e2ef}
+  .qmode .gloss{margin-bottom:8px;padding:6px 10px}
+}
 </style>
 </head>
 <body>
@@ -168,6 +220,7 @@ button:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid #
     <label class="chk"><input type="checkbox" id="optVoice"> Leer en voz alta</label>
     <span class="sp"></span>
     <span class="mark" id="tally"></span>
+    <button class="btn gear" id="gear" aria-expanded="false" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
 
   <div class="layout" id="layout">
@@ -187,7 +240,7 @@ button:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid #
     </section>
 
     <section id="qView">
-      <div class="tab" id="tab"></div>
+      <div class="tabrow"><div class="tab" id="tab"></div><span class="cnt" id="cnt"></span></div>
       <div class="body">
         <div>
           <p class="q" id="qtext"></p>
@@ -196,6 +249,7 @@ button:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid #
         </div>
         <aside id="gloss"></aside>
       </div>
+      <div class="more hide" id="more">Hay más. Desliza hacia abajo ↓</div>
       <div class="nav">
         <button class="btn" id="prev">Anterior</button>
         <button class="btn say" id="speak" aria-label="Escuchar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span class="lbl">Escuchar</span></button>
@@ -253,6 +307,7 @@ const bestKey = () => 'ae_best_' + bat.id;
 function view(v){
   ['pView','qView','rView'].forEach(s => $(s).classList.toggle('hide', s !== v));
   $('layout').classList.toggle('withmap', v !== 'pView');
+  document.documentElement.classList.toggle('qmode', v === 'qView');
   $('tools').classList.toggle('hide', v === 'pView');
   window.scrollTo(0,0);
 }
@@ -329,7 +384,39 @@ function tally(){
   $('mapScore').textContent = `Bien: ${ok} de ${list.length}`;
 }
 
+function fit(){
+  const sec = $('qView');
+  if (sec.classList.contains('hide')) return;
+  const body = sec.querySelector('.body'), html = document.documentElement, w = innerWidth;
+  const fb = $('fb'), nav = sec.querySelector('.nav');
+  if (w > 700){ if (fb.parentNode !== nav) nav.insertBefore(fb, $('next')); }
+  else if (fb.parentNode !== $('opts').parentNode) $('opts').after(fb);
+  const max = w <= 700 ? 21 : w >= 1100 ? 25 : 23;
+  const over = () => body.scrollHeight > body.clientHeight + 1;
+  const set = fs => sec.style.setProperty('--fs', fs + 'px');
+  const steps = w <= 700
+    ? [[false, false, 15]]
+    : [[false, false, 20], [true, false, 18], [true, true, 15]];
+  const done = () => { more(); };
+  for (const [flow, nohead, min] of steps){
+    html.classList.toggle('flow', flow);
+    html.classList.toggle('nohead', nohead);
+    let fs = max; set(fs);
+    while (fs > min && over()){ fs--; set(fs); }
+    if (!over()) return done();
+  }
+  done();
+}
+function more(){
+  const body = document.querySelector('#qView .body');
+  const show = body.scrollHeight > body.clientHeight + 1 && body.scrollTop + body.clientHeight < body.scrollHeight - 8;
+  $('more').classList.toggle('hide', !show);
+}
+document.querySelector('#qView .body').addEventListener('scroll', more, { passive: true });
+let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fit, 80); });
+try{ document.fonts.ready.then(fit); }catch(e){}
 function render(){
+  document.querySelector('#qView .body').scrollTop = 0;
   const q = list[idx], s = state[idx];
   $('tab').textContent = 'Pregunta ' + q.n;
   $('qtext').innerHTML = q.q.map(l => `<span>${esc(l)}</span>`).join('');
@@ -337,10 +424,12 @@ function render(){
   $('opts').innerHTML = s.order.map((oi,pos) => `<button class="opt" data-pos="${pos}"><span class="l">${L[pos]})</span><span class="t">${q.o[oi].map(l => `<span>${esc(l)}</span>`).join('')}</span></button>`).join('');
   $('fb').className = 'fb'; $('fb').innerHTML = '';
   $('foot').textContent = `Pregunta ${idx+1} de ${list.length}`;
+  $('cnt').textContent = `${idx+1} de ${list.length}`;
   $('prev').disabled = idx === 0;
   $('next').textContent = idx === list.length-1 ? 'Ver resultado' : 'Siguiente';
   if (s.pick !== null) mark(false);
   tally();
+  fit();
   if ($('optVoice').checked && s.pick === null) readQ();
 }
 
@@ -364,10 +453,11 @@ function mark(anim){
     btns[cpos].insertAdjacentHTML('beforeend', tickSvg(true));
     if (!s.good) btns[s.pick].insertAdjacentHTML('beforeend', tickSvg(false));
     const fb = $('fb');
-    if (s.good){ fb.className = 'fb ok'; fb.innerHTML = '¡Muy bien! Es la respuesta correcta.'; }
-    else { fb.className = 'fb bad'; fb.innerHTML = `No es esa. No pasa nada.<small>La respuesta correcta es la ${L[cpos]}) ${esc(join(q.o[correct]))}</small>`; }
+    if (s.good){ fb.className = 'fb ok'; fb.textContent = '¡Muy bien!'; }
+    else { fb.className = 'fb bad'; fb.textContent = `No es esa. La correcta es la ${L[cpos]})`; }
     requestAnimationFrame(() => fb.classList.add('in'));
     tally();
+    fit();
     if (anim) say(s.good ? 'Muy bien.' : 'No es esa. La respuesta correcta es la ' + L[cpos] + '. ' + join(q.o[correct]));
   };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -410,6 +500,7 @@ if (!('speechSynthesis' in window)) $('speak').classList.add('hide');
 $('cards').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) open(b.dataset.id, b.dataset.m); });
 $('mg').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; stopVoice(); idx = +b.dataset.i; view('qView'); render(); });
 $('toPortal').onclick = portal;
+$('gear').onclick = () => { const o = $('tools').classList.toggle('open'); $('gear').setAttribute('aria-expanded', o); fit(); };
 $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) pick(+b.dataset.pos); });
 $('next').onclick = () => { stopVoice(); if (idx < list.length-1){ idx++; render(); window.scrollTo(0,0); } else finish(); };
 $('prev').onclick = () => { stopVoice(); if (idx > 0){ idx--; render(); } };
