@@ -173,7 +173,7 @@ html.qmode .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;p
 .qmode .head .lf{font-size:11px;padding:3px 6px}
 .qmode #qView{flex:1;min-height:0;display:flex;flex-direction:column}
 .qmode .tab{font-size:20px;padding:4px 22px 4px 54px;margin-top:0}
-.qmode .body{flex:1;min-height:0;overflow:auto;padding-top:12px;padding-bottom:4px}
+.qmode .body{flex:1;min-height:0;overflow:auto;padding-top:12px;padding-bottom:4px;align-content:start}
 .qmode .q{font-size:calc(var(--fs,22px) * 1.06);line-height:1.4;margin:0 0 10px}
 .qmode .opts{gap:2px}
 .qmode .opt{font-size:var(--fs,22px);line-height:1.4;padding:6px 12px 6px 10px}
@@ -182,6 +182,9 @@ html.qmode .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;p
 .qmode .nav{padding-top:10px;margin-top:0}
 .qmode .nav .btn{min-height:54px}
 .qmode .foot,.qmode .note{display:none}
+.tts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;width:min(560px,calc(100% - 20px));background:#fff;color:#111;border:3px solid #ffd23f;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 16px;display:flex;gap:12px;align-items:center;font-size:16px;line-height:1.45}
+.tts .btn{flex:none;min-height:48px}
+@media(max-width:500px){.tts{flex-direction:column;align-items:stretch}}
 .more{flex:none;background:#fff4c2;color:#5a4500;font-weight:700;font-size:16px;text-align:center;padding:6px 10px;border-top:2px solid #ffd23f}
 .qmode .map{max-height:100%;overflow:auto}
 html.flow.qmode .q span,html.flow.qmode .opt .t span{display:inline}
@@ -281,6 +284,7 @@ html.nohead.qmode .sheet{padding-top:0}
     <div class="leg"><i style="background:var(--ok)"></i>Bien<br><i style="background:var(--bad)"></i>Mal<br><i style="border:2px solid #cfcde6;box-sizing:border-box"></i>Sin contestar</div>
   </aside>
   </div>
+  <div class="tts hide" id="ttsNote" role="status"><div><b>No se oye la voz.</b> Este navegador no puede leer en voz alta. Abre la página en <b>Google Chrome</b> (no desde WhatsApp ni otra app) y sube el <b>volumen multimedia</b>. En Android, revisa también Ajustes → Accesibilidad → Salida de texto a voz: debe estar instalado el idioma español.</div><button class="btn" id="ttsClose">Entendido</button></div>
   <p class="note">Respuestas según las claves adaptadas de cada batería. Las plantillas originales presentan las respuestas como sugeridas. Si “Mezclar respuestas” está activado, las opciones cambian de orden.</p>
 </div>
 
@@ -440,6 +444,8 @@ function pick(pos){
   s.pick = pos; s.good = s.order[pos] === correctOf(q);
   if (s.good) fails.delete(q.n); else fails.add(q.n);
   store.set(failKey(), [...fails]);
+  const cpos = s.order.indexOf(correctOf(q));
+  say(s.good ? 'Muy bien.' : 'No es esa. La respuesta correcta es la ' + L[cpos] + '. ' + join(q.o[correctOf(q)]));
   mark(true);
 }
 
@@ -458,7 +464,6 @@ function mark(anim){
     requestAnimationFrame(() => fb.classList.add('in'));
     tally();
     fit();
-    if (anim) say(s.good ? 'Muy bien.' : 'No es esa. La respuesta correcta es la ' + L[cpos] + '. ' + join(q.o[correct]));
   };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (anim && !reduce) setTimeout(show, 800); else show();
@@ -482,19 +487,54 @@ function finish(){
   say($('rTitle').textContent + ' Tienes ' + ok + ' de ' + n + ' bien.');
 }
 
-/* voz */
-function stopVoice(){ try{ speechSynthesis.cancel(); }catch(e){} }
-function speakText(t){
-  try{
-    stopVoice();
-    const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = .85;
-    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('es')); if (v) u.voice = v;
-    speechSynthesis.speak(u);
-  }catch(e){}
-}
+/* voz: preparada para Android (voces que llegan tarde, cancel+speak, textos largos) */
+const TTS = (() => {
+  const ok = !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function';
+  let voices = [], keep = [], started = false, token = 0, warned = false, lastCancel = 0;
+  const load = () => { try{ voices = speechSynthesis.getVoices() || []; }catch(e){} };
+  if (ok){ load(); try{ speechSynthesis.addEventListener('voiceschanged', load); }catch(e){ speechSynthesis.onvoiceschanged = load; } }
+  const norm = v => (v.lang || '').replace('_','-').toLowerCase();
+  const pick = () => voices.find(v => norm(v) === 'es-es' && v.localService) || voices.find(v => norm(v) === 'es-es') || voices.find(v => norm(v).startsWith('es'));
+  const chunks = t => {
+    const parts = String(t).replace(/\s+/g,' ').replace(/\.(\s*\.)+/g,'.').split(/(?<=[.!?:;])\s+/), out = [];
+    for (const p of parts){ if (out.length && (out[out.length-1] + ' ' + p).length < 180) out[out.length-1] += ' ' + p; else out.push(p); }
+    return out.filter(Boolean);
+  };
+  function stop(){ token++; if (ok) try{ speechSynthesis.cancel(); lastCancel = Date.now(); }catch(e){} keep = []; }
+  function speak(text){
+    if (!ok){ notice(); return; }
+    const my = ++token, s = speechSynthesis, busy = s.speaking || s.pending;
+    const recent = Date.now() - lastCancel < 300;
+    try{ s.cancel(); lastCancel = Date.now(); }catch(e){}
+    started = false;
+    const go = () => {
+      if (my !== token) return;
+      try{ s.resume(); }catch(e){}
+      const v = pick();
+      keep = chunks(text).map(p => {
+        const u = new SpeechSynthesisUtterance(p);
+        u.lang = v ? v.lang.replace('_','-') : 'es-ES';
+        if (v) u.voice = v;
+        u.rate = .9; u.pitch = 1; u.volume = 1;
+        u.onstart = () => { started = true; };
+        return u;
+      });
+      keep.forEach(u => s.speak(u));
+      setTimeout(() => { if (my === token && !started && !s.speaking) notice(); }, 2500);
+    };
+    if (busy || recent) setTimeout(go, 250); else go();
+  }
+  function notice(){
+    if (warned) return; warned = true;
+    const el = document.getElementById('ttsNote'); if (el) el.classList.remove('hide');
+  }
+  return { ok, speak, stop };
+})();
+function stopVoice(){ TTS.stop(); }
+function speakText(t){ TTS.speak(t); }
 function say(t){ if ($('optVoice').checked) speakText(t); }
-function readQ(){ const q = list[idx], s = state[idx]; speakText(q.q.join(' ') + '. ' + s.order.map((oi,p) => L[p] + ': ' + join(q.o[oi])).join('. ')); }
-if (!('speechSynthesis' in window)) $('speak').classList.add('hide');
+function readQ(){ const q = list[idx], s = state[idx]; speakText(q.q.join(' ') + '. ' + s.order.map((oi,p) => 'Respuesta ' + L[p] + '. ' + join(q.o[oi])).join('. ')); }
+$('ttsClose').onclick = () => $('ttsNote').classList.add('hide');
 
 /* eventos */
 $('cards').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) open(b.dataset.id, b.dataset.m); });
@@ -502,14 +542,14 @@ $('mg').addEventListener('click', e => { const b = e.target.closest('button[data
 $('toPortal').onclick = portal;
 $('gear').onclick = () => { const o = $('tools').classList.toggle('open'); $('gear').setAttribute('aria-expanded', o); fit(); };
 $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) pick(+b.dataset.pos); });
-$('next').onclick = () => { stopVoice(); if (idx < list.length-1){ idx++; render(); window.scrollTo(0,0); } else finish(); };
+$('next').onclick = () => { if (!$('optVoice').checked) stopVoice(); if (idx < list.length-1){ idx++; render(); window.scrollTo(0,0); } else finish(); };
 $('prev').onclick = () => { stopVoice(); if (idx > 0){ idx--; render(); } };
 $('speak').onclick = readQ;
 $('group').onchange = e => start(e.target.value);
 $('rAgain').onclick = () => start(mode === 'list' ? 'b0' : mode);
 ['optShuffle','optVoice'].forEach(id => {
   const el = $(id), v = store.get('ae_'+id, null); if (v !== null) el.checked = v;
-  el.onchange = () => { store.set('ae_'+id, el.checked); if (id === 'optVoice' && !el.checked) stopVoice(); if (id === 'optShuffle' && bat) start(mode === 'list' ? 'b0' : mode); };
+  el.onchange = () => { store.set('ae_'+id, el.checked); if (id === 'optVoice'){ if (el.checked){ speakText('Lectura en voz alta activada.'); } else stopVoice(); } if (id === 'optShuffle' && bat) start(mode === 'list' ? 'b0' : mode); };
 });
 document.addEventListener('keydown', e => {
   if ($('qView').classList.contains('hide') || e.target.tagName === 'SELECT') return;
