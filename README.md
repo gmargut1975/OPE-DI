@@ -25,7 +25,7 @@ Enlaces directos a cada batería: añadir `#temario-general`, `#auxiliar-enferme
 
 ## Respuestas
 
-Las respuestas siguen las claves adaptadas de cada batería. Las plantillas originales presentan las respuestas como sugeridas.
+Las respuestas siguen las claves revisadas de cada batería (diciembre de 2026), cotejadas con cada pregunta y sus opciones.
 
 ## Archivos
 
