@@ -27,6 +27,8 @@ Enlaces directos a cada batería: añadir `#temario-general`, `#auxiliar-enferme
 
 Las respuestas siguen las claves revisadas de cada batería (diciembre de 2026), cotejadas con cada pregunta y sus opciones.
 
+**Estas respuestas son orientativas. CCOO no asegura de ningún modo que sean las que el Tribunal considere, aunque intentamos que sean correctas.**
+
 ## Archivos
 
 Todo está en un solo archivo, `index.html` (preguntas, respuestas, logo y código incluidos). No necesita servidor ni instalación.
